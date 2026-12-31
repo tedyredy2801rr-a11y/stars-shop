@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+:root {
+  --bg: var(--tg-theme-bg-color, #ffffff);
+  --card: var(--tg-theme-secondary-bg-color, #f1f1f4);
+  --text: var(--tg-theme-text-color, #111111);
+  --hint: var(--tg-theme-hint-color, #80808a);
+  --accent: var(--tg-theme-button-color, #2481cc);
+  --accent-text: var(--tg-theme-button-text-color, #ffffff);
+  --danger: var(--tg-theme-destructive-text-color, #d93b3b);
+}
+html[data-scheme="dark"] {
+  --bg: var(--tg-theme-bg-color, #17212b);
+  --card: var(--tg-theme-secondary-bg-color, #232e3c);
+  --text: var(--tg-theme-text-color, #f5f5f5);
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
+.card { background: var(--card); border-radius: 14px; padding: 14px; }
+.hint { color: var(--hint); }
+.btn { background: var(--accent); color: var(--accent-text); border-radius: 12px; padding: 10px 14px; font-weight: 600; }
+.btn:disabled { opacity: 0.5; }
+input { background: var(--card); color: var(--text); border-radius: 12px; padding: 12px; width: 100%; outline-color: var(--accent); }

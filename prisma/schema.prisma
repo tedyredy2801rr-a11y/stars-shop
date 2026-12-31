@@ -1,0 +1,136 @@
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "client" // без Rust-движка запросов, через драйвер pg
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OrderStatus {
+  pending
+  detected
+  confirmed
+  delivering
+  completed
+  expired
+  underpaid
+  failed
+}
+
+enum ProductKind {
+  STARS
+  PREMIUM
+}
+
+enum FulfillmentState {
+  queued   // ждёт попытки (в том числе повторной)
+  sending  // запрос отправлен; при сбое исход неизвестен
+  done
+  manual   // нужна ручная проверка / возврат
+  refunded
+}
+
+model User {
+  id        String   @id // Telegram ID
+  username  String?
+  firstName String?
+  source    String?  // рекламная метка (first touch)
+  createdAt DateTime @default(now())
+  orders    Order[]
+}
+
+model Order {
+  id            String      @id @default(cuid())
+  userId        String
+  user          User        @relation(fields: [userId], references: [id])
+  kind          ProductKind
+  quantity      Int
+  recipient     String
+  priceUsd      String      // фиксируется на момент создания
+  method        String
+  address       String
+  tokenContract String
+  decimals      Int
+  amount        String      // в минимальных единицах токена, целое
+  amountKey     String?     @unique // "метод:сумма", пока сумма занята заказом
+  memo          String?     @unique
+  status        OrderStatus @default(pending)
+  expiresAt     DateTime
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  payments      Payment[]
+  fulfillment   Fulfillment?
+  notifications Notification[]
+
+  @@index([userId, createdAt])
+  @@index([status, expiresAt])
+}
+
+model Payment {
+  id            String   @id @default(cuid())
+  method        String
+  txHash        String
+  orderId       String?  // null = не сопоставлен, разбирать вручную
+  order         Order?   @relation(fields: [orderId], references: [id])
+  amount        String
+  confirmations Int
+  note          String?
+  createdAt     DateTime @default(now())
+
+  @@unique([method, txHash])
+}
+
+model Fulfillment {
+  orderId       String           @id // идемпотентность: одна выдача на заказ
+  order         Order            @relation(fields: [orderId], references: [id])
+  state         FulfillmentState @default(queued)
+  attempts      Int              @default(0)
+  nextAttemptAt DateTime         @default(now())
+  externalId    String?
+  lastError     String?
+  updatedAt     DateTime         @updatedAt
+
+  @@index([state, nextAttemptAt])
+}
+
+/// Outbox: пишется в одной транзакции со сменой статуса, отправляет бот
+model Notification {
+  id            String      @id @default(cuid())
+  orderId       String
+  order         Order       @relation(fields: [orderId], references: [id])
+  status        OrderStatus
+  sentAt        DateTime?
+  attempts      Int         @default(0)
+  nextAttemptAt DateTime    @default(now())
+  createdAt     DateTime    @default(now())
+
+  @@unique([orderId, status])
+}
+
+/// Привязка админа по @username к Telegram ID при первом входе
+model Admin {
+  username  String   @id
+  userId    String   @unique
+  createdAt DateTime @default(now())
+}
+
+/// Настройки из админ-панели (цены, наценка, курс)
+model Setting {
+  key   String @id
+  value String
+}
+
+/// Сообщения админам о случаях, требующих внимания
+model AdminAlert {
+  id        String    @id @default(cuid())
+  text      String
+  orderId   String?
+  action    String?   // "payment" | "delivery": какие кнопки показать
+  sentAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@unique([orderId, action])
+}
