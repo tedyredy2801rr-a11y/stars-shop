@@ -11,6 +11,9 @@ export function cleanServerEnv(env) {
   if (env.WEBAPP_URL?.includes("example.com")) delete env.WEBAPP_URL;
   if (env.WEBAPP_URL && !env.WEBAPP_URL.startsWith("https://")) delete env.WEBAPP_URL;
 
+  // временный адрес от запуска на ПК больше не работает
+  if (env.WEBAPP_URL?.includes("trycloudflare.com")) delete env.WEBAPP_URL;
+
   const problems = [];
   if (!/^\d+:[A-Za-z0-9_-]{30,}$/.test(env.BOT_TOKEN ?? ""))
     problems.push("BOT_TOKEN неверный. Нужна только строка от @BotFather вида 123456789:AAH... без слов, пробелов и кавычек.");
