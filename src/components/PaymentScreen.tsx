@@ -1,11 +1,13 @@
 "use client";
 import QRCode from "qrcode";
 import { useCallback, useEffect, useState } from "react";
+import { Gem } from "@/components/ui";
 import { STATUS_LABELS } from "@/lib/status";
 import { api, haptic } from "@/lib/telegram";
 import type { OrderDto } from "@/server/orders";
 
 const FINAL = ["completed", "underpaid"];
+const STEPS = ["pending", "detected", "confirmed", "delivering", "completed"];
 
 function CopyRow({ label, value }: { label: string; value: string }) {
   const [copied, setCopied] = useState(false);
@@ -20,9 +22,14 @@ function CopyRow({ label, value }: { label: string; value: string }) {
     }
   };
   return (
-    <button onClick={copy} className="card w-full text-left">
-      <div className="hint text-xs">{label} · {copied ? "скопировано ✓" : "нажмите, чтобы скопировать"}</div>
-      <div className="mt-1 break-all font-mono text-base select-all">{value}</div>
+    <button onClick={copy} className="card flex w-full items-center gap-3 text-left">
+      <span className="min-w-0 flex-1">
+        <span className="hint block text-xs">{label}</span>
+        <span className="mt-0.5 block select-all break-all text-base font-bold">{value}</span>
+      </span>
+      <span className="shrink-0 text-xs font-bold" aria-live="polite" style={{ color: copied ? "var(--ok)" : "var(--violet)" }}>
+        {copied ? "Скопировано" : "Копировать"}
+      </span>
     </button>
   );
 }
@@ -82,20 +89,30 @@ export default function PaymentScreen({ initial }: { initial: OrderDto }) {
 
   return (
     <div className="space-y-3">
-      <div className="card">
-        <div className="text-lg font-bold">
-          {order.kind === "STARS" ? `${order.quantity} Stars` : `Premium ${order.quantity} мес.`} → @{order.recipient}
-        </div>
-        <div className="mt-1">Статус: <b>{STATUS_LABELS[order.status]}</b></div>
-        {payable && <div className="hint">Осталось на оплату: <b>{mm}:{ss}</b></div>}
+      <div className="hero" style={{ "--tone": order.kind === "STARS" ? "var(--gold)" : "var(--violet)" } as React.CSSProperties}>
+        <Gem kind={order.kind === "STARS" ? "STARS" : "PREMIUM"} size={56} className="pop mx-auto" />
+        <div className="display mt-2 text-2xl">{order.kind === "STARS" ? `${order.quantity} Stars` : `Premium ${order.quantity} мес.`}</div>
+        <div className="break-all text-sm text-white/70">для @{order.recipient}</div>
+        <div className="mt-3 font-extrabold" role="status">{STATUS_LABELS[order.status]}</div>
+        {STEPS.includes(order.status) && (
+          <div className="mt-2 flex gap-1.5" aria-hidden="true">
+            {STEPS.map((s, i) => <i key={s} className="h-1 flex-1 rounded-full" style={{ background: i <= STEPS.indexOf(order.status) ? "var(--tone)" : "#ffffff30" }} />)}
+          </div>
+        )}
+        {payable && (
+          <>
+            <div className="display mt-3 text-4xl">{mm}:{ss}</div>
+            <div className="text-xs text-white/60">осталось на оплату</div>
+          </>
+        )}
       </div>
 
       {payable && (
         <>
-          <div className="rounded-xl border p-3 text-sm" style={{ borderColor: "var(--danger)", color: "var(--danger)" }}>
+          <div className="card text-sm" style={{ borderColor: "var(--danger)", color: "var(--danger)" }}>
             {order.warning}
           </div>
-          {qr && <img src={qr} alt="QR-код адреса" className="mx-auto rounded-xl" width={220} height={220} />}
+          {qr && <img src={qr} alt="QR-код адреса" className="mx-auto rounded-3xl bg-white p-2" width={220} height={220} />}
           <div className="hint text-center text-xs">QR содержит только адрес: сумму и комментарий введите вручную</div>
           <CopyRow label={`Сумма, ${order.token} (${order.methodLabel})`} value={order.amount} />
           <CopyRow label={`Адрес · ${order.network}`} value={order.address} />

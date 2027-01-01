@@ -12,12 +12,14 @@ export interface WebApp {
   safeAreaInset?: { top: number; bottom: number };
   contentSafeAreaInset?: { top: number; bottom: number };
   ready(): void;
+  setHeaderColor?(color: string): void;
+  setBackgroundColor?(color: string): void;
   expand(): void;
   isVersionAtLeast(v: string): boolean;
   onEvent(e: string, cb: () => void): void;
   offEvent(e: string, cb: () => void): void;
   requestWriteAccess?(cb?: (ok: boolean) => void): void;
-  MainButton: Button & { setParams(p: { text?: string; is_active?: boolean; is_visible?: boolean }): void; showProgress(): void; hideProgress(): void };
+  MainButton: Button & { setParams(p: { text?: string; is_active?: boolean; is_visible?: boolean; color?: string; text_color?: string }): void; showProgress(): void; hideProgress(): void };
   BackButton: Button;
   HapticFeedback: { impactOccurred(s: "light" | "medium"): void; notificationOccurred(s: "success" | "error"): void };
 }
@@ -53,6 +55,8 @@ export function useTelegramViewport() {
     const sync = () => {
       const root = document.documentElement;
       root.dataset.scheme = app.colorScheme;
+      const bg = app.colorScheme === "dark" ? "#0f0e1f" : "#f4f4fb";
+      if (app.isVersionAtLeast("6.9")) { app.setHeaderColor?.(bg); app.setBackgroundColor?.(bg); }
       root.style.setProperty("--app-height", app.viewportStableHeight ? `${app.viewportStableHeight}px` : "100dvh");
       const top = (app.safeAreaInset?.top ?? 0) + (app.contentSafeAreaInset?.top ?? 0);
       const bottom = (app.safeAreaInset?.bottom ?? 0) + (app.contentSafeAreaInset?.bottom ?? 0);
@@ -75,7 +79,7 @@ export function useMainButton(text: string | null, onClick: () => void, busy = f
     const button = tg()?.MainButton;
     if (!button || text === null) return;
     const cb = () => { haptic.tap(); handler.current(); };
-    button.setParams({ text, is_visible: true, is_active: !busy });
+    button.setParams({ text, is_visible: true, is_active: !busy, color: "#7b5cff", text_color: "#ffffff" });
     if (busy) button.showProgress(); else button.hideProgress();
     button.onClick(cb);
     return () => { button.offClick(cb); button.setParams({ is_visible: false }); };

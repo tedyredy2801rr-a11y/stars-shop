@@ -15,25 +15,26 @@
     "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
+    "@fontsource-variable/manrope": "^6.0.1",
+    "@fontsource-variable/unbounded": "^6.0.2",
     "@prisma/adapter-pg": "^6.19.3",
     "@prisma/client": "^6.19.3",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "grammy": "^1.48.1",
     "next": "^15.5.31",
     "pg": "^8.23.1",
+    "prisma": "^6.19.3",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "zod": "^4.6.7",
-    "tsx": "^4.23.18",
-    "prisma": "^6.19.3",
-    "typescript": "^5.9.3",
     "tailwindcss": "^4.3.5",
-    "@tailwindcss/postcss": "^4.3.5",
-    "@types/node": "^22.20.8",
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
-    "@types/qrcode": "^1.5.6",
-    "@types/pg": "^8.23.1"
-  },
-  "devDependencies": {}
+    "tsx": "^4.23.18",
+    "typescript": "^5.9.3",
+    "zod": "^4.6.7"
+  }
 }

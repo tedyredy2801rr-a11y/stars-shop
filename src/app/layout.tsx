@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
+import "@fontsource-variable/manrope";
+import "@fontsource-variable/unbounded";
 import "./globals.css";
 
 export const metadata: Metadata = { title: "Stars & Premium" };
