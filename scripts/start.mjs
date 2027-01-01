@@ -1,6 +1,9 @@
 // Один сервис на сервере: схема БД, затем сайт и бот. Падает один — перезапускается всё.
 import { spawn, spawnSync } from "node:child_process";
 
+const pre = spawnSync("node", ["scripts/predb.mjs"], { stdio: "inherit" });
+if (pre.status !== 0) process.exit(1);
+
 const push = spawnSync("npx", ["prisma", "db", "push", "--skip-generate"], { stdio: "inherit" });
 if (push.status !== 0) process.exit(1);
 
