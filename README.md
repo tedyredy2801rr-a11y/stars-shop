@@ -34,6 +34,7 @@ scripts/, tests/
 ```bash
 npm install
 cp .env.example .env       # BOT_TOKEN, DATABASE_URL, PAYMENT_WEBHOOK_SECRET
+# для локальных тестов раскомментируйте в .env строки в конце файла
 npm run db:push
 npm run dev                # Mini App
 npm run bot                # второй терминал: бот и воркер (без него нет выдачи и уведомлений)
