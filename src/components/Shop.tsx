@@ -76,6 +76,13 @@ export default function Shop({ catalog, onOrder }: { catalog: Catalog; onOrder: 
   const items = catalog.products.filter((p) => p.kind === kind);
   const tone = kind === "STARS" ? "var(--gold)" : "var(--violet)";
   const steps = ["product", "recipient", "method"] as const;
+  // Берётся из свежего каталога (обновляется каждые 30 с), поэтому следует за курсом
+  const stars = catalog.products.filter((p) => p.kind === "STARS");
+  const priced = product?.kind === "STARS" ? [product] : stars;
+  const inRub = priced.every((p) => p.rub !== null);
+  const unit = Math.min(...priced.map((p) => (inRub ? p.rub! : Number(p.usd)) / p.quantity));
+  const digits = inRub ? 2 : 4;
+  const perStar = `${product ? "" : "от "}${unit.toLocaleString("ru-RU", { minimumFractionDigits: digits, maximumFractionDigits: digits })} ${inRub ? "₽" : "$"}`;
   const coin = (label: string) => (label.toUpperCase().startsWith("USDC") ? "#2775ca" : "#26a17b");
 
   return (
@@ -109,6 +116,19 @@ export default function Shop({ catalog, onOrder }: { catalog: Catalog; onOrder: 
               {product ? `${price(product)}, это $${product.usd} в крипте` : "Отправим по @username, пароль не нужен"}
             </div>
           </div>
+
+          {kind === "STARS" && (
+            <div className="card flex items-center justify-between gap-3">
+              <span className="flex items-center gap-2">
+                <Gem kind="STARS" size={22} />
+                <span>
+                  <b className="block">1 звезда у нас</b>
+                  <span className="hint block text-xs">{product ? `в пакете ${product.title}` : "цена по текущему курсу"}</span>
+                </span>
+              </span>
+              <span className="display text-lg" style={{ color: "var(--text)" }}>{perStar}</span>
+            </div>
+          )}
 
           <div className={kind === "STARS" ? "grid grid-cols-2 gap-2.5" : "space-y-2.5"}>
             {items.map((p) => (
